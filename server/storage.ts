@@ -103,8 +103,10 @@ export class MemStorage implements IStorage {
   async createAnalysisRun(insertRun: InsertAnalysisRun): Promise<AnalysisRun> {
     const id = randomUUID();
     const run: AnalysisRun = {
-      ...insertRun,
       id,
+      userId: insertRun.userId,
+      websiteUrl: insertRun.websiteUrl,
+      status: insertRun.status || "pending",
       createdAt: new Date(),
       completedAt: null,
     };
@@ -134,7 +136,11 @@ export class MemStorage implements IStorage {
   async getAnalysisRunsByUserId(userId: string): Promise<AnalysisRun[]> {
     return Array.from(this.analysisRuns.values())
       .filter((run) => run.userId === userId)
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+      .sort((a, b) => {
+        const aTime = a.createdAt ? a.createdAt.getTime() : 0;
+        const bTime = b.createdAt ? b.createdAt.getTime() : 0;
+        return bTime - aTime;
+      });
   }
 
   async createAnalysisResult(
@@ -142,8 +148,13 @@ export class MemStorage implements IStorage {
   ): Promise<AnalysisResult> {
     const id = randomUUID();
     const result: AnalysisResult = {
-      ...insertResult,
       id,
+      runId: insertResult.runId,
+      queryId: insertResult.queryId,
+      queryText: insertResult.queryText,
+      provider: insertResult.provider,
+      response: insertResult.response,
+      urlFound: insertResult.urlFound || false,
       createdAt: new Date(),
     };
     this.analysisResults.set(id, result);

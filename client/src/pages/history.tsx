@@ -80,7 +80,7 @@ export default function History() {
                         )}
                       </div>
                       <CardDescription>
-                        {new Date(run.createdAt).toLocaleString()} •{" "}
+                        {run.createdAt ? new Date(run.createdAt).toLocaleString() : 'Unknown date'} •{" "}
                         {run.totalQueries} queries
                       </CardDescription>
                     </div>

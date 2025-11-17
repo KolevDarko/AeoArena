@@ -22,7 +22,8 @@ export default function Results() {
   const { data: results, isLoading } = useQuery<AnalysisResult[]>({
     queryKey: ["/api/analysis/results", runId],
     enabled: !!runId,
-    refetchInterval: (data) => {
+    refetchInterval: (query) => {
+      const data = query.state.data;
       if (!data || data.length === 0) return 2000;
       return false;
     },
@@ -74,7 +75,7 @@ export default function Results() {
     );
   }
 
-  const queryCount = Object.keys(groupedResults).length;
+  const queryCount = results ? Object.keys(groupedResults).length : 0;
 
   return (
     <div className="space-y-6">
